@@ -85,13 +85,23 @@ export const getProjectById = async (req: Request, res: Response) => {
 export const updateProject = async (req: Request, res: Response) => {
   try {
     const { projectId } = req.params as any;
-    const { name, sector, description, type, enabledTabs } = req.body;
+    const { name, sector, description, type, enabledTabs, horario } = req.body;
     const update: any = {};
     if (typeof name === 'string') update.name = name;
     if (typeof sector === 'string') update.sector = sector;
     if (typeof description === 'string') update.description = description;
     if (typeof type === 'string') update.type = type;
     if (Array.isArray(enabledTabs)) update.enabledTabs = enabledTabs.filter((x: any) => typeof x === 'string');
+    if (horario && typeof horario === 'object') {
+      const dias = Array.isArray(horario.dias)
+        ? horario.dias.map((d: any) => Number(d)).filter((d: number) => d >= 1 && d <= 7)
+        : [1, 2, 3, 4, 5];
+      update.horario = {
+        dias,
+        horaInicio: typeof horario.horaInicio === 'string' ? horario.horaInicio : '09:00',
+        horaFin: typeof horario.horaFin === 'string' ? horario.horaFin : '18:00'
+      };
+    }
     const proj = await ProjectModel.findByIdAndUpdate(projectId, update, { new: true });
     if (!proj) { res.status(404).json({ error: 'Proyecto no encontrado' }); return; }
     res.json(proj);
