@@ -2,55 +2,31 @@ import express, { Application } from "express";
 import mongoose from "mongoose";
 import http from "http";
 import cors from "cors";
-import path from "path";
 import { config } from './config/config';
 import SocketService from './services/socketService';
-import eventRoutes from './routes/eventRoutes';
-import stripeRoutes from './routes/stripe.routes';
-import openaiRoutes from './routes/openaiRoutes';
 import userRoutes from './routes/userRoutes';
 import projectRoutes from './routes/projectRoutes';
 import customersRoutes from './routes/customers.routes';
-import proveedoresRoutes from './routes/proveedores.routes';
-import inventoryRoutes from './routes/inventory.routes';
-import inventoryOrdersRoutes from './routes/inventoryOrders.routes';
-import customerOrdersRoutes from './routes/customerOrders.routes';
-import credentialsRoutes from './routes/credentials.routes';
 import invitationsRoutes from './routes/invitations.routes';
 import citasRoutes from './routes/citas.routes';
 
 const app: Application = express();
 const server = http.createServer(app);
 
-// Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Para parsear FormData
+app.use(express.urlencoded({ extended: true }));
 
-// Servir archivos estáticos de facturas
-app.use('/api/uploads/invoices', express.static(path.join(__dirname, '../uploads/invoices')));
-
-// Rutas
-app.use('/api', eventRoutes);
-app.use('/api/stripe', stripeRoutes);
-app.use('/api/openai', openaiRoutes);
 app.use('/api', userRoutes);
 app.use('/api', projectRoutes);
 app.use('/api', customersRoutes);
-app.use('/api', proveedoresRoutes);
-app.use('/api', inventoryRoutes);
-app.use('/api', inventoryOrdersRoutes);
-app.use('/api', customerOrdersRoutes);
-app.use('/api', credentialsRoutes);
 app.use('/api', invitationsRoutes);
 app.use('/api', citasRoutes);
 
-// Ruta de prueba
 app.get("/", (req, res) => {
     res.send("¡Servidor funcionando correctamente!");
 });
 
-// Conectar a MongoDB
 const connectDB = async () => {
     try {
         await mongoose.connect(config.mongoUrl);
@@ -61,10 +37,8 @@ const connectDB = async () => {
     }
 };
 
-// Inicializar Socket.IO
 const socketService = new SocketService(server);
 
-// Iniciar el servidor
 const startServer = async () => {
     await connectDB();
 
@@ -74,6 +48,3 @@ const startServer = async () => {
 };
 
 startServer();
-
-
-
