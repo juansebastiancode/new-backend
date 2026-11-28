@@ -85,12 +85,18 @@ export const getProjectById = async (req: Request, res: Response) => {
 export const updateProject = async (req: Request, res: Response) => {
   try {
     const { projectId } = req.params as any;
-    const { name, sector, description, type, enabledTabs, horario } = req.body;
+    const { name, sector, description, type, enabledTabs, ubicacion, servicios, horario, web } = req.body;
     const update: any = {};
     if (typeof name === 'string') update.name = name;
     if (typeof sector === 'string') update.sector = sector;
     if (typeof description === 'string') update.description = description;
     if (typeof type === 'string') update.type = type;
+    if (typeof ubicacion === 'string') update.ubicacion = ubicacion;
+    if (Array.isArray(servicios)) {
+      update.servicios = servicios
+        .map((s: any) => String(s || '').trim())
+        .filter((s: string) => !!s);
+    }
     if (Array.isArray(enabledTabs)) update.enabledTabs = enabledTabs.filter((x: any) => typeof x === 'string');
     if (horario && typeof horario === 'object') {
       const dias = Array.isArray(horario.dias)
@@ -99,7 +105,17 @@ export const updateProject = async (req: Request, res: Response) => {
       update.horario = {
         dias,
         horaInicio: typeof horario.horaInicio === 'string' ? horario.horaInicio : '09:00',
-        horaFin: typeof horario.horaFin === 'string' ? horario.horaFin : '18:00'
+        horaFin: typeof horario.horaFin === 'string' ? horario.horaFin : '18:00',
+        partido: !!horario.partido,
+        horaInicio2: typeof horario.horaInicio2 === 'string' ? horario.horaInicio2 : '16:00',
+        horaFin2: typeof horario.horaFin2 === 'string' ? horario.horaFin2 : '20:00'
+      };
+    }
+    if (web && typeof web === 'object') {
+      update.web = {
+        nombrePublico: typeof web.nombrePublico === 'string' ? web.nombrePublico : '',
+        descripcionPublica: typeof web.descripcionPublica === 'string' ? web.descripcionPublica : '',
+        fotoUrl: typeof web.fotoUrl === 'string' ? web.fotoUrl : ''
       };
     }
     const proj = await ProjectModel.findByIdAndUpdate(projectId, update, { new: true });

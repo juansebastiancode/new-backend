@@ -9,6 +9,7 @@ import projectRoutes from './routes/projectRoutes';
 import customersRoutes from './routes/customers.routes';
 import invitationsRoutes from './routes/invitations.routes';
 import citasRoutes from './routes/citas.routes';
+import placesRoutes from './routes/places.routes';
 
 const app: Application = express();
 const server = http.createServer(app);
@@ -22,6 +23,7 @@ app.use('/api', projectRoutes);
 app.use('/api', customersRoutes);
 app.use('/api', invitationsRoutes);
 app.use('/api', citasRoutes);
+app.use('/api', placesRoutes);
 
 app.get("/", (req, res) => {
     res.send("¡Servidor funcionando correctamente!");
