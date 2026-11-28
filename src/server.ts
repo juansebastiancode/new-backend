@@ -17,6 +17,7 @@ import inventoryOrdersRoutes from './routes/inventoryOrders.routes';
 import customerOrdersRoutes from './routes/customerOrders.routes';
 import credentialsRoutes from './routes/credentials.routes';
 import invitationsRoutes from './routes/invitations.routes';
+import citasRoutes from './routes/citas.routes';
 
 const app: Application = express();
 const server = http.createServer(app);
@@ -42,6 +43,7 @@ app.use('/api', inventoryOrdersRoutes);
 app.use('/api', customerOrdersRoutes);
 app.use('/api', credentialsRoutes);
 app.use('/api', invitationsRoutes);
+app.use('/api', citasRoutes);
 
 // Ruta de prueba
 app.get("/", (req, res) => {
